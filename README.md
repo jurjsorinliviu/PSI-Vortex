@@ -1,6 +1,6 @@
 # Ψ-Vortex
 
-## Structure-Regularized Recurrent Learning for Latent Thermal-Coupling Inference and Verilog-A Compact Modeling of 3D Neuromorphic Devices
+## Structure-Regularized Recurrent Learning for Latent Thermal-Coupling Inference and Verilog-A Compact Modeling of 3-D Neuromorphic Devices
 
 <img width="1948" height="2111" alt="main_figure1_workflow" src="https://github.com/user-attachments/assets/72b4d671-1112-4e09-b808-1da72f8f963a" />
 
@@ -271,11 +271,11 @@ Citation metadata are provided in [`CITATION.cff`](CITATION.cff).
 @ARTICLE{11685927,
   author={Jurj, Sorin Liviu},
   journal={IEEE Access}, 
-  title={Ψ-Vortex: Structure-Regularized Recurrent Learning for Latent Thermal-Coupling Inference and Verilog-A Compact Modeling of Three-Dimensional Neuromorphic Devices}, 
+  title={Ψ-Vortex: Structure-Regularized Recurrent Learning for Latent Thermal-Coupling Inference and Verilog-A Compact Modeling of 3-D Neuromorphic Devices}, 
   year={2026},
-  volume={},
+  volume={14},
   number={},
-  pages={1-1},
+  pages={143035-143049},
   keywords={Modeling;Physics;Joining processes;Seeds (agriculture);Long short term memory;Testing;Training;Couplings;Architecture;Computer architecture;Physics-informed machine learning;recurrent neural networks;compact modeling;latent-state inference;Verilog-A},
   doi={10.1109/ACCESS.2026.3732481}}
 ```
