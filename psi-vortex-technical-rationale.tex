@@ -1,0 +1,599 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{booktabs}
+\usepackage{newunicodechar}
+\newunicodechar{Ψ}{\ensuremath{\Psi}}
+\newunicodechar{α}{\ensuremath{\alpha}}
+\newunicodechar{θ}{\ensuremath{\theta}}
+\newunicodechar{γ}{\ensuremath{\gamma}}
+\newunicodechar{λ}{\ensuremath{\lambda}}
+\newunicodechar{ε}{\ensuremath{\epsilon}}
+\newunicodechar{σ}{\ensuremath{\sigma}}
+\newunicodechar{Φ}{\ensuremath{\Phi}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{∂}{\ensuremath{\partial}}
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{²}{\textsuperscript{2}}
+\newunicodechar{⊙}{\ensuremath{\odot}}
+\newunicodechar{⊤}{\ensuremath{\top}}
+\newunicodechar{μ}{\ensuremath{\mu}}
+\newunicodechar{Δ}{\ensuremath{\Delta}}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{∑}{\ensuremath{\sum}}
+\newunicodechar{‖}{\ensuremath{\lVert}}
+\newunicodechar{·}{\ensuremath{\cdot}}
+\usepackage{iftex}
+\ifPDFTeX
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+\usepackage{unicode-math} % this also loads fontspec
+\defaultfontfeatures{Scale=MatchLowercase}
+\defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+% xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+	\usepackage[]{microtype}
+	\UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+	\IfFileExists{parskip.sty}{%
+		\usepackage{parskip}
+	}{% else
+		\setlength{\parindent}{0pt}
+		\setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+	\KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+	\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\ifLuaTeX
+\usepackage{selnolig}  % disable illegal ligatures
+\fi
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+	hidelinks,
+	pdfcreator={LaTeX via pandoc}}
+
+\title{\texorpdfstring{$\Psi$-Vortex}{Psi-Vortex}:\\
+	Structure-Regularized Recurrent Learning for Latent Thermal-Coupling
+	Inference and Verilog-A Compact Modeling of 3-D Neuromorphic Devices\\[0.8em]
+	\large Technical Rationale and Design Evolution}
+\author{Dr.-Ing. Sorin Liviu Jurj\\\url{https://www.jurj.de/}}
+\date{Version 1.0\\10 September 2026}
+
+\begin{document}
+	
+	\maketitle
+	\tableofcontents
+	\clearpage
+	
+	\section*{Document Status}
+	\addcontentsline{toc}{section}{Document Status}
+	
+	This document presents the technical rationale, historical lineage, and architectural motivations underlying the Ψ-Vortex framework {[}1{]}. It is a design and research-program overview accompanying the published Ψ-Vortex article in \emph{IEEE Access}, its Supplementary Material, and the recurrence-safe public implementation.
+	
+	The reported Ψ-Vortex results follow the verified public result record. The published article and its Supplementary Material remain the authoritative sources for complete protocols, tables, figures, and statistical detail. This rationale synthesizes the conceptual evolution of the Ψ-family and explains the engineering decisions behind Ψ-Vortex. It also distinguishes the recurrent compact-modeling contribution of Ψ-Vortex from the complementary, now-published TinyML deployment and sustainability-accounting branch of the Ψ-family {[}2{]}.
+	
+	\subsection*{Canonical Recurrent Contract}
+	
+	The sequence interface used for recurrent teacher and Student training, RRAD, BIC training, evaluation, clustering, and batched export accepts tensors with shape
+	\[
+	[\text{batch},\text{sequence length},\text{features}],
+	\qquad \text{sequence length}>1.
+	\]
+	Timesteps remain chronological. Shuffling is allowed only across complete trajectories or complete windows. Source identities remain disjoint across training, validation, and test splits. Recurrent state resets between independent trajectories. For truncated backpropagation through time (TBPTT), state propagates and is then detached only between contiguous chunks from the same trajectory. Validation sources select architecture and cluster count; test sources are reserved for final reporting. Mean squared error (MSE) and the BIC-inspired score both count scalar target elements.
+	The separate deployment \texttt{step()} interface processes one observation at a time while carrying recurrent state. It implements streaming recurrence, not a length-one replacement for sequence training or independent pointwise prediction.
+	
+	\section{The Modeling Gap in Electronic Design Automation}
+	
+	The integration of machine learning into scientific computing has significantly changed device modeling, yet the transition from methodological novelty to industrial utility remains limited by persistent inefficiencies. Within Electronic Design Automation (EDA), the challenge is not merely to approximate device behavior, but to do so under declared physical constraints with computational tractability, structural interpretability, and simulator-compatible numerical behavior. The Ψ-Vortex framework was developed to address the tension between the temporal fidelity required for history-dependent electronic systems and the compactness required for practical deployment.
+	
+	\subsection{The Limitations of the Closed-Box Paradigm}
+	
+	Historically, the application of neural networks to physical systems operated under a "closed-box" paradigm. In this mode, deep learning models functioned as universal approximators, relying solely on massive datasets to interpolate input-output relationships. While effective for static image recognition or natural language processing, this approach proved inadequate for physical device modeling. A closed-box model, lacking any internal representation of conservation laws or thermodynamic constraints, can generate non-passive or non-convergent behavior when extrapolated beyond the training regime, leading to violations that prevent stable SPICE simulation. In the context of EDA, where circuit simulators such as SPICE require passivity, continuity, and numerical stability for convergence, such behavior renders a model unsuitable for practical circuit simulation {[}3{]}, {[}4{]}.
+	
+	The advent of Physics-Informed Neural Networks (PINNs) sought to rectify this by embedding governing differential equations directly into the loss function {[}5{]}. This ensured that the network\textquotesingle s output respected physical laws. However, traditional PINNs introduced their own set of limitations. Standard Multi-Layer Perceptron (MLP) backbones can exhibit "spectral bias", a documented tendency to prioritize low-frequency functions while smoothing some high-frequency transients relevant to switching-device modeling {[}6{]}, {[}7{]}. Furthermore, although the output of a PINN may satisfy physical constraints, the internal structure of the network typically remains a dense and uninterpretable set of parameters, offering little insight into the topology of the system being modeled. This lack of structural alignment can require large networks even when the underlying physical dynamics admit a more compact representation, leading to inefficiency.
+	
+	This efficiency crisis has spurred a wave of recent 2024-2025 innovations attempting to bridge the gap. For instance, Physics-Informed Kolmogorov-Arnold Networks (PIKANs) have emerged as an alternative backbone, leveraging learnable activation functions to better capture high-frequency dynamics {[}8{]}, {[}9{]}. Simultaneously, automated frameworks like Lang-PINN have begun using multi-agent Large Language Models to synthesize PINN code directly from natural language descriptions {[}10{]}. However, while these advancements address component-level issues, they have not yet demonstrated the unified, hardware-aware structural optimization required for generating industrial-grade compact models. We provide head-to-head empirical comparisons against a Kolmogorov--Arnold network (PIKAN) and sparse identification (SINDy), in addition to an MLP, on shared synthetic and measured benchmarks; DiffPINN and LeIn-PINN, as initialization methods, are discussed only architecturally.
+	
+	\subsection{The Genesis of the Ψ-Vortex Framework}
+	
+	The Ψ-Vortex framework was developed as a direct response to specific bottlenecks that emerged within the Ψ-family lineage of Physics Structure-Informed Neural Networks. The primary research question "Why was the Ψ-Vortex framework developed?" can be answered by identifying the two critical bottlenecks that halted the progress of its predecessors:
+	
+	\begin{enumerate}
+		\def\labelenumi{\arabic{enumi}.}
+		\item
+		\textbf{The Computational Bottleneck:} Matrix-memory recurrence introduces an \(O(d^{2})\) cost per timestep in the memory dimension \(d\), making high-capacity chronological training expensive {[}11{]}.
+		\item
+		\textbf{The Manual Tuning Bottleneck:} The reliance on human expertise to manually specify structural hyperparameters (cluster counts, matrix ranks) prevented the true automation of model generation.
+	\end{enumerate}
+	
+	Ψ-Vortex addresses these barriers separately. Recurrent modeling addresses latent temporal coupling, BIC-inspired regularization reduces manual structure selection, and physics-aware initialization is evaluated as a task-dependent mechanism. It records a large shared-target convergence speedup on printed sequences but worse predictive fidelity on thermal recovery, so it is not treated as a universal improvement. Success is evaluated through three simultaneous criteria: (i) fidelity and interpretability of inferred states within the declared generator, (ii) numerical agreement in compiled circuit execution, and (iii) structural compactness with clearly separated effective-value, expanded-parameter, and serialized-artifact accounting. The pipeline combines recurrent temporal integration, BIC-inspired structure selection, validation-only clustering, and Verilog-A compact-model export. The architecture search space, BIC bandwidth, candidate cluster counts, and training budget remain user-specified.
+	
+	\subsection{Scope and Claims Boundary}
+	
+	The Ψ-Vortex framework is designed as a modeling and inference methodology rather than a replacement for first-principles physical solvers. The following scope boundaries define its intended use:
+	
+	\begin{itemize}
+		\item
+		Ψ-Vortex does not aim to replace TCAD or continuum thermal solvers; instead, it generates behavioral compact models suitable for circuit- and system-level simulation.
+		\item
+		Discovered parameters (e.g., thermal coupling coefficients) represent effective system-level descriptors rather than universal material constants.
+		\item
+		"Non-destructive inference" refers to inference from electrical observables without embedded sensors, not direct measurement of internal temperatures. Compact-model extraction is additionally validated on an independent public dataset of measured memristors (held-out and cross-device) {[}12{]}; the 3D thermal-coupling case study is a proof-of-concept on synthetic data calibrated to published device parameters, and experimental validation of the inferred thermal coupling on fabricated 3D stacks remains future work. Separately, the exported compact thermal-coupling model is validated through behavioral execution, native ngspice transient simulation, and compiled Verilog-A execution via OpenVAF-to-OSDI in ngspice.
+		\item
+		The framework targets automation and deployability within EDA workflows, not closed-form identification of underlying PDEs.
+		\item
+		Latent states inferred by the model may aggregate multiple slow physical processes (thermal diffusion, ionic drift, aging), and should be interpreted accordingly.
+	\end{itemize}
+	
+	These boundaries clarify that Ψ-Vortex should be understood as a complementary modeling layer positioned between device physics and system-level simulation. The objective is therefore not to replace first-principles solvers, but to generate simulator-stable surrogate compact models that remain structurally interpretable and editable within engineering workflows. The emphasis is on repeatable structure extraction and exportability rather than purely minimizing curve-fitting error.
+	
+	\section{The Lineage of Failure and Progress: The Ψ-Family History}
+	
+	To fully appreciate the architectural decisions behind Ψ-Vortex, one must conduct a forensic analysis of the methodologies that preceded it. The Ψ-family represents a progressive sequence of methods in which each iteration solved one modeling problem while exposing a deeper engineering limitation.
+	
+	\subsection{Ψ-NN: The Foundational Decoupling}
+	
+	The journey began with the Physics Structure-Informed Neural Network (Ψ-NN) {[}13{]}. The "Why" behind Ψ-NN was the necessity to break the closed-box nature of standard PINNs. The core innovation of Ψ-NN was the principle of "Decoupled Regularization". Standard PINNs attempt to force a single network to satisfy both data constraints and physical laws simultaneously, often leading to optimization conflicts {[}5{]}, {[}7{]}. Ψ-NN split this burden between two distinct entities:
+	
+	\begin{itemize}
+		\item
+		\textbf{The Teacher Network:} A high-capacity model dedicated solely to satisfying the Partial Differential Equation (PDE) residuals (F(u) = 0).
+		\item
+		\textbf{The Student Network:} A compressed model trained via knowledge distillation to mimic the Teacher while being subjected to structural regularization.
+	\end{itemize}
+	
+	This decoupling allowed for the extraction of internal symmetries from network weights, showing that neural networks could, in principle, learn structural regularities associated with physics. However, Ψ-NN relied on the standard MLP backbone. Consequently, it retained the MLP\textquotesingle s spectral-bias tendency, reducing its suitability for sharp, high-frequency transients observed in modern semiconductor devices. It was effective for steady-state behavior but could lose fidelity on rapid transients.
+	
+	\subsection{Ψ-HDL: The Bridge to Hardware}
+	
+	The subsequent iteration, Ψ-HDL (Physics Structured-Informed Neural Networks for Hardware Description Language Generation), addressed the practical gap between machine learning research and industrial EDA tools {[}14{]}. The motivation for Ψ-HDL was to translate the abstract weight matrices of Ψ-NN into executable behavioral Verilog-A code, the standard language for circuit simulation {[}15{]}, {[}3{]}.
+	
+	Ψ-HDL introduced a rigorous pipeline for converting discovered weight clusters into compact Verilog-A models and established the bridge from structure discovery to simulator-oriented deployment. It did not, however, derive the full implementation-level deployment-accounting quantities later examined in the dedicated TinyML study {[}2{]}.
+	
+	\begin{itemize}
+		\item
+		\textbf{The Remaining Limitation:} Despite its success in hardware translation, Ψ-HDL was still built upon the MLP backbone and could therefore retain the spectral-bias tendency of its predecessor. It could generate Verilog-A models, but those models were less well suited to high-frequency regimes in which smoothing can reduce the fidelity of rapid switching dynamics.
+	\end{itemize}
+	
+	\subsection{The TinyML Deployment Branch: From Structure to Deployment Accounting}
+	
+	A complementary branch of the Ψ-family investigated what happens after a physics-structured model leaves the modeling environment and enters the TinyML deployment pipeline {[}2{]}. Rather than focusing on compact-model generation, this work examined whether architecture-encoded physical structure survives clustering, finite-precision quantization, compilation, and microcontroller execution, and how the resulting representation should be accounted for at the hardware level.
+	
+	For the evaluated Burgers surrogate, architecture-encoded antisymmetry was tracked through clustering, INT8 quantization, compilation, and Cortex-M target-ISA emulation. The study also demonstrated that structural compactness and implementation compactness are distinct quantities: centroid count alone does not represent deployable memory because the relation/index representation must also be stored. Flash, statically allocated RAM, executed instructions, and firmware numerical outputs were therefore evaluated separately.
+	
+	The work additionally examined training-budget sensitivity under intermittent-power scenarios and separated reduced effective training budget from rollback and checkpoint-state degradation. Its sustainability analysis likewise separated model-structure effects from system-level hardware substitution. In the evaluated lifecycle scenario, the approximately $45\times$ five-year carbon ratio was dominated by GPU-to-microcontroller hardware substitution rather than by the structured representation itself.
+	
+	\textbf{The Remaining Limitation:} This deployment-oriented study established how physics structure can be followed through TinyML compilation, execution, and resource accounting, but it did not address chronological latent-state inference or the extraction of recurrent simulator-executable compact models for history-dependent devices. Those requirements motivate the recurrent Ψ-xLSTM and Ψ-Vortex branches described below.
+	
+	\subsection{Ψ-xLSTM: Recurrent High-Frequency Modeling}
+	
+	The recurrent predecessor, Ψ-xLSTM, was developed to mitigate the spectral limitations of an MLP backbone {[}16{]}. It introduced Extended Long Short-Term Memory (xLSTM) cells with exponential gating and matrix memory {[}11{]}. These mechanisms increase the capacity to represent rapid temporal variations and motivated recurrent modeling of sharp transient and high-frequency device dynamics. Their demonstrated benefit is bounded to the tested regimes and does not imply universal elimination of spectral bias. The present Ψ-Vortex evidence is established independently under true chronological sequence training. A matched vanilla LSTM succeeds in 14 of 15 cells across the five-coupling sweep, so the evidence identifies recurrence as the decisive class property without claiming that one Ψ-specific recurrent cell is uniquely necessary.
+	
+	To support this, Ψ-xLSTM introduced Recurrent Relation-Aware Distillation (RRAD). The implementation used here matches Student and Teacher outputs, output time differences, recurrent hidden trajectories after learned projection, and hidden-state time differences. The ablation results show that this improves predictive fidelity, but it is not required for nominal coupling acceptance.
+	
+	\textbf{The Emergence of the Crisis}:
+	
+	Matrix-memory recurrence introduces a computational bottleneck alongside its temporal representation capacity. In the canonical Ψ-Vortex Teacher, the memory update is
+	
+	\[C_{t} = \bar f_{t} C_{t - 1} + \bar i_{t}\left( v_{t}k_{t}^{\top} \right).\]
+	
+	Here \(\bar f_t\) and \(\bar i_t\) are scalar feature means of the forget and input gates, respectively, and \(k_t\) is the normalized key. This update involves an outer product between value \(v_t\) and key \(k_t\) vectors, resulting in a matrix memory \(C_t\in\mathbb{R}^{d\times d}\), consistent with Equation (3) of the published article. The corresponding per-timestep matrix-memory cost is quadratic in \(d\), not in the number of training samples.
+	
+	\textbf{Complexity clarification.} Here, the quadratic term refers to the dimensionality of the matrix memory, \(d\times d\), not the dataset size. The dominant matrix-memory operation costs \(O(d^{2})\) per timestep, so total work accumulates across the temporal rollout, batches, and epochs. This dependence creates a practical bottleneck in high-capacity Teacher models. Physics-aware initialization was therefore evaluated as a possible way to reduce the number of training epochs. Its benefit proved task-dependent rather than universal.
+	
+	Furthermore, Ψ-xLSTM, like Ψ-NN and Ψ-HDL before it, relied on manual structure extraction. A human expert was required to inspect the singular value spectra of the weight matrices and manually select the rank (r) and cluster count (K). This "Manual Tuning Bottleneck" meant the framework could not be deployed as a substantially automated tool.
+	
+	\subsection{State of the Art: Automation and Initialization}
+	
+	Recent work has explored several different approaches to these bottlenecks, providing useful context for the design choices behind Ψ-Vortex.
+	
+	\begin{itemize}
+		\item
+		\textbf{Automated Frameworks:} The Lang-PINN framework recently introduced a multi-agent approach where Large Language Models (LLMs) parse natural language descriptions to generate executable PINN code {[}10{]}. While this solves the "usability" barrier for non-experts, it focuses on code generation rather than the discovery of the underlying physical structure.
+		\item
+		\textbf{Modern Compact Modeling:} In the specific domain of RRAM modeling, the authors in {[}17{]} proposed an ML-driven approach to generate Verilog-A models that account for variability. However, their method relies on deep ensemble techniques and manual state determination functions, contrasting with the substantially automated, information-theoretic structure discovery proposed by Ψ-Vortex.
+		\item
+		\textbf{Initialization Strategies:} DiffPINN {[}18{]} and LeIn-PINN {[}19{]} address PINN convergence through generative or learned initialization. Ψ-Vortex instead evaluates an analytic symmetry and retention prior that needs no separate pre-training. On the declared shared-target printed-sequence task it reaches the target in 6.8 epochs on average versus 462 for random initialization, a recorded 116.6-fold speedup. On thermal recovery, however, random initialization gives lower test MSE, 0.02467 versus 0.17526. No direct head-to-head experiment with DiffPINN or LeIn-PINN was conducted, so only an architectural comparison is made.
+		\item
+		\textbf{Information-Theoretic Goals:} Parallel research on "infomorphic" networks explores local information-theoretic goal functions for neural learning {[}20{]}. It provides context for interpretable learning objectives, but does not derive or establish classical BIC guarantees for the differentiable structural surrogate used by Ψ-Vortex.
+	\end{itemize}
+	
+	\textbf{The Thesis of Ψ-Vortex}:
+	
+	Ψ-Vortex was developed to retain recurrent temporal integration while (i) reducing manual structure-selection effort within declared bounds and (ii) enabling latent thermal-coupling inference from electrical observations in a calibrated synthetic proof-of-concept. It does not autonomously discover arbitrary multiphysics mechanisms. The target physical setup, observables, bandwidth, candidate structures, and search space remain user-specified. Physics-aware initialization is retained as a task-dependent ablation rather than a universal mechanism. The central goal is to combine recurrent latent-state inference, structure-regularized compact extraction, and Verilog-A compact-model execution within one reproducible workflow.
+	
+	\section{The Computational Bottleneck: Analysis of Recurrent Complexity}
+	
+	This section describes the computational motivation for physics-aware initialization. The final evidence is task-dependent: the prior accelerates one shared-target printed-sequence task, but it does not improve thermal-recovery fidelity and is therefore not presented as a universal remedy for recurrent training cost.
+	
+	The first major design objective of Ψ-Vortex was to address the computational bottleneck introduced by recurrent high-fidelity modeling. To understand the severity of this problem, one must analyze the interaction between the xLSTM architecture and the optimization landscape of physics-informed loss functions.
+	
+	\subsection{The Cost of Matrix Memory}
+	
+	The xLSTM architecture expands a conventional vector state with matrix-memory operations. This increases representational capacity for relational dynamics but also increases cost. The term \(v_tk_t^{\top}\) is an outer product that scales with the square of the memory dimension. In a high-capacity teacher, this dimension can be large, for example \(d=64\) or \(d=128\).
+	
+	In chronological training, the \(O(d^{2})\) operation is repeated for each timestep, trajectory batch, and epoch. Long sequences therefore accumulate substantial floating-point work even though the quadratic variable is the memory dimension rather than the dataset size.
+	
+	\subsection{The Physics of Random Initialization}
+	
+	The inefficiency is compounded by the "starting point problem". In conventional deep learning, weights are typically initialized using variance-preserving random schemes, such as Xavier/Glorot {[}21{]} or He initialization {[}22{]}, to stabilize signal propagation across layers. From a physical modeling perspective, a randomly initialized network represents a parameter configuration that does not satisfy known symmetries or conservation constraints of the target system. It encodes no known conservation structure, no explicit symmetry, and no physically motivated prior state.
+	
+	When a physics-informed loss is applied to such a network, the optimizer must move from a generic starting point toward a region that satisfies the data and imposed physical constraints. This motivated the hypothesis that a physics-consistent initialization could shorten convergence. The final experiments show that the hypothesis is task-dependent: it is strongly supported by the declared shared-target printed-sequence experiment but does not translate into improved thermal-recovery fidelity.
+	
+	\subsection{The Limits of Standard Optimization}
+	
+	Standard optimizers such as Adam or L-BFGS are general-purpose tools and have no inherent awareness of a target symmetry. When an odd relation such as \(I(-V)=-I(V)\) is justified, an analytic prior can encode it at initialization. The automatic detector must nevertheless be allowed to abstain because measured or multi-input behavior need not exhibit global odd symmetry. In the final experiment it abstains with \texttt{none} on all five seeds, and the automatic and identity modes have the same validation MSE. This is valid fallback behavior rather than evidence that odd symmetry was recovered.
+	
+	\section{The Structural Bottleneck: The Limits of Manual Regularization}
+	
+	The second driver for the development of Ψ-Vortex was the "Manual Tuning Bottleneck." While previous frameworks established the possibility of structure extraction, they failed to automate it.
+	
+	\subsection{The Flaw of Static Regularization}
+	
+	Ψ-HDL employed a static L2 regularization term in its loss function, \(\lambda\sum\lVert\theta_S\rVert^2\). This penalty encourages weights to be small, driving them toward zero. However, "small" is not the same as "clustered" or "structured". To extract a compact model from an L2-regularized network, a human engineer must perform a post-hoc analysis. They must visualize the weight histogram and choose a cutoff threshold \(\epsilon\). Weights below the threshold are pruned; weights within a declared range are grouped.
+	
+	This process is sensitive to threshold choice and expert judgment. An overly large ε may remove useful structure, whereas an overly small ε may retain redundancy. The number of weight clusters \(K\) is a structural hyperparameter requiring a selection rule. It counts shared centroid values, not physical components in an equivalent circuit; no one-to-one mapping between weight clusters and physical circuit elements is established.
+	
+	\subsection{The Burden of Expertise}
+	
+	This reliance on manual tuning creates a bottleneck where the speed of model generation is limited by the availability of human domain experts. In an industrial EDA context, where thousands of devices might need to be modeled for a new process design kit (PDK), requiring a PhD-level expert to manually tune the hyperparameters for every single device is unscalable.
+	
+	Manual selection commonly favors conservative capacity to avoid under-parameterization. Ψ-Vortex replaces a single expert guess with validation-based comparison across a bounded candidate set. It does not claim a mathematically minimal architecture or remove the need to define the candidate set, bandwidth, and training budget.
+	
+	\section{Physics-Aware Initialization as a Task-Dependent Mechanism}
+	
+	To investigate the computational bottleneck, Ψ-Vortex introduced a physics-aware initialization mechanism. The construction embeds a declared symmetry or retention prior before training. Its effect is assessed rather than assumed: it accelerates the shared-target printed-sequence task but gives worse thermal-recovery MSE than random initialization.
+	
+	\subsection{The Vortex Concept}
+	
+	The term "Ψ-Vortex" draws by analogy from the dynamical-systems concept of a basin of attraction, namely the set of initial conditions whose trajectories converge toward a given attractor {[}23{]}, {[}24{]}. The analogy is informal; no formal proof that the initialization lies within a specific basin of the loss landscape is provided. The tested mechanism applies a declared or data-selected transform to eligible input and output weights and separately sets recurrent forget biases to a physical retention prior.
+	
+	\subsection{Mathematical Formulation of Physics-Aware Initialization}
+	
+	For each eligible nonrecurrent weight matrix, the implemented transform is
+	\[
+	\theta_{\mathrm{init}}^{(l)}
+	=s\!\left[T_g\!\left(W_{\mathrm{orth}}^{(l)}\right)
+	+\epsilon\sigma Z^{(l)}\right],
+	\qquad Z^{(l)}\sim\mathcal{N}(0,I).
+	\]
+	Here \(T_g\) is the identity for \(g=\texttt{none}\), applies the declared sign mask to the selected input feature for \(g=\texttt{odd}\), and takes the elementwise absolute value for \(g=\texttt{even}\). The implementation uses \(s=0.1\), \(\epsilon=0.01\), and \(\sigma=0.01\), with eligible biases initialized to 0.01. When recurrent preservation is enabled, recurrent matrices remain orthogonal and bypass this transform. The transform is an initialization bias, not a permanent weight-tying constraint. The recurrent forget bias separately encodes retention near \(\exp(-\Delta t/\tau_{\mathrm{th}})\).
+	
+	\subsection{Automatic Symmetry Detection}
+	
+	A paired-reflection detector tests whether the data support odd or even behavior for a selected input feature. It can also abstain, so the user is not forced to impose a symmetry that the observations do not support.
+	
+	The algorithm analyzes input-output pairs \((X,Y)\) and calculates correlation coefficients for different symmetry hypotheses:
+	
+	\begin{itemize}
+		\item
+		\(C_{odd} = \text{Corr}\left( Y(X), - Y( - X) \right)\)
+		\item
+		\(C_{even} = \text{Corr}\left( Y(X),Y( - X) \right)\)
+	\end{itemize}
+	
+	The detector selects the highest supported score only when the declared confidence and pairing requirements are met; otherwise it returns \(g=\texttt{none}\).
+	
+	This mechanism allows the framework to choose among odd, even, and neutral initialization when the data support a tested symmetry. If no hypothesis exceeds the predefined confidence threshold, the detector abstains and uses neutral initialization. On the final five-seed experiment it abstains with \texttt{none} in every seed. Automatic and identity initialization both give validation MSE 0.02513, whereas imposed odd symmetry gives 0.03544. The result supports safe fallback, not discovery of odd symmetry. Extension to mixed, weak, conditional, or axis-specific symmetries remains future work.
+	
+	\section{The Ψ-Vortex Methodology: BIC-Inspired Structure-Regularized Compact Extraction}
+	
+	To reduce the structural bottleneck, Ψ-Vortex combines a differentiable BIC-inspired structural surrogate with validation-only selection from declared candidates. It reduces manual extraction without eliminating user-specified search bounds.
+	
+	\subsection{Adaptive BIC Regularization}
+	
+	The central idea is to embed a differentiable BIC-inspired score into the loss function {[}25{]}. Classical BIC is defined as \(k\ln(n)-2\ln(\hat L)\), where \(k\) is an integer parameter count and \(\hat L\) is a maximized likelihood. The score used here replaces these terms with supervised MSE and a smooth local-density estimate of effective degrees of freedom. In every multi-output path, \(n\) is the number of scalar target elements, exactly matching the denominator used by MSE. No classical BIC model-selection consistency guarantee is claimed.
+	
+	Ψ-Vortex introduces a differentiable approximation of \(k\) using a local kernel-density estimator. The Student objective is
+	
+	\[\mathcal{L}_{\mathrm{Vortex}}\left( \theta_{S} \right)
+	= \mathcal{L}_{\mathrm{sup}}\left( \theta_{S} \right)
+	+ \mathcal{L}_{\mathrm{RRAD}}\left( \theta_{S} \right)
+	+ \lambda_{\mathrm{struct}}\mathcal{R}_{\mathrm{BIC}}\left(\theta_S,E,n\right).\]
+	The supervised term is the element-mean squared error against the target trajectories. RRAD separately matches Teacher and Student outputs, projected hidden trajectories, and their time differences. These terms have distinct roles, as in Equation (7) of the published article.
+	
+	The differentiable BIC-inspired score estimates effective degrees of freedom by measuring local weight density:
+	
+	\[
+	D_i(\theta)=\sum_{j=1}^{W}
+	\exp\!\left[-\frac{(\theta_i-\theta_j)^2}{2\gamma^2}\right],
+	\qquad
+	d_{\mathrm{eff}}(\theta)=\sum_{i=1}^{W}
+	\frac{1}{\max(D_i(\theta),\varepsilon_D)},
+	\]
+	\[
+	\mathcal{R}_{\mathrm{BIC}}(\theta,E,n)
+	=n\ln\!\bigl(\max(E,\varepsilon_M)\bigr)
+	+\ln(n)d_{\mathrm{eff}}(\theta),
+	\]
+	where \(E\) is element-mean MSE and \(n\) is the number of scalar target elements.
+	
+	\textbf{Computational feasibility}. All reported training and validation-selection scores use the exact blocked expression with \(\gamma=0.1\). Exact value and gradient comparisons are available through 8,000 weights. Mini-batch and random-Fourier-feature approximations are evaluated only as scalability studies and execute at 50,000 weights; exact agreement is not claimed above 8,000. The mini-batch value error is at most 1.9\% in the compared regime but its gradient cosine falls to 0.462, while the random-Fourier approximation has about 7.8\% value error and gradient cosine of at least 0.946.
+	
+	\textbf{Hyperparameter scope}. The final configuration fixes \(\gamma=0.1\). A joint trained-weight bandwidth sweep is outside the scope of the study, so new device classes must validate the bandwidth and cluster candidates on held-out trajectories.
+	
+	\textbf{Mechanism of Action}:
+	
+	The nested summation term calculates the density around each weight w\_i.
+	
+	\begin{itemize}
+		\item
+		If a group of M weights clusters tightly together (approaching a single shared value), the inner sum approaches M.
+		\item
+		The contribution of this cluster to the total count is roughly M × (1/M) = 1.
+		\item
+		Thus, a cluster of M weights counts as only 1 effective parameter.
+	\end{itemize}
+	
+	This formulation makes the effective-count surrogate a smooth, differentiable function of the weights. During training, it encourages shared or nearby parameter values. After training, the pipeline materializes each declared cluster-count candidate and selects it using validation BIC. Low-rank Student ranks are supplied explicitly or evaluated as declared architecture candidates; they are not inferred by the differentiable BIC term.
+	
+	\subsection{Validation-Based Architecture Selection}
+	
+	Macro-architectural hyperparameters, including hidden dimension \(h\), layers \(L\), and memory size \(m\), are selected by bounded validation comparison. Cluster count is selected separately from declared candidates, and low-rank candidates remain explicit inputs.
+	
+	\[a^{*} = \text{argmin}_{a \in A}\text{MSE}_{val}(a)\]
+	
+	The search space is \(A=\{h\in\{16,32,64,128\}, L\in\{1,2,3\}, m\in\{8,16,32\}\}\). The algorithm trains the 36 bounded candidates and selects the minimum validation MSE without consulting the test set.
+	
+	The bounded search lowers mean validation MSE from 0.02539 for the declared reference configuration \((64,2,16)\) to 0.01911, a 24.7\% improvement. Five seeds select five different configurations, so no universal architecture is claimed. This is grid evaluation over declared candidates, not an unconstrained neural architecture search.
+	
+	\section{Experimental Architecture and Implementation Details}
+	
+	To rigorously validate the claims of automation, structure discovery, and latent-coupling recovery, the Ψ-Vortex framework was subjected to a comprehensive experimental evaluation. The setup was designed to ensure strict reproducibility and to isolate the contributions of specific mechanisms.
+	
+	\subsection{Computational Platform and Environment}
+	
+	The verified computational record uses the following workstation and software environment.
+	
+	\begin{itemize}
+		\item
+		\textbf{GPU:} NVIDIA RTX 4090 with 24 GB video memory.
+		\item
+		\textbf{CPU:} Intel Core i9-13900K.
+		\item
+		\textbf{Memory:} 128 GB of RAM.
+		\item
+		\textbf{Software Stack:} Windows 11, Python 3.14, PyTorch 2.9.0+cu130, NumPy 2.3.4, and CUDA acceleration.
+	\end{itemize}
+	
+	Every run records its configuration, package version or commit, random seed, device, source identities by split, architecture, selected cluster count where applicable, checkpoint hash, metrics, runtime, and generated artifacts. All declared seeds are retained; no best-seed selection is used.
+	
+	\subsection{Baseline Configurations}
+	
+	The reference architectures provide methodological context, while the matched head-to-head experiments use separately specified baselines. Their roles are distinguished below:
+	
+	\begin{enumerate}
+		\def\labelenumi{\arabic{enumi}.}
+		\item
+		\textbf{Reference PINN:} A four-layer, 64-unit tanh MLP from the printed-memristor modeling reference configuration {[}26{]}. This reference architecture is distinct from the static MLPs used in the matched head-to-head experiments. Those MLPs have two 32-unit tanh hidden layers; the measured-data model has two inputs and 1,185 parameters, whereas the synthetic full-sweep model has one input and 1,153 parameters. The separate nominal pointwise recurrence control uses two 16-unit hidden layers.
+		\item
+		\textbf{Recurrent Baselines:} The direct Ψ-xLSTM predecessor motivates the matrix-memory Teacher and RRAD. A chronological vanilla LSTM is also evaluated on the same five-coupling sweep and succeeds in 14/15 cells, isolating recurrence from claims about a uniquely necessary cell.
+		\item
+		\textbf{Contemporary Architecture Baseline (PIKAN):} The public package implements a Chebyshev-basis Kolmogorov--Arnold network, not the third-party \texttt{pykan} implementation. The matched experiments use two Chebyshev layers with an eight-unit hidden width and polynomial degree three. It is evaluated as a static alternative-backbone baseline on the same source-disjoint splits.
+		\item
+		\textbf{Classical Identification Baseline (SINDy):} Sparse identification of nonlinear dynamics (sequentially thresholded least squares over a polynomial library), included as an interpretable, closed-form baseline for both compact modeling and latent-coupling recovery.
+	\end{enumerate}
+	
+	The head-to-head static and recurrent baselines use matched source-disjoint splits. The reference PINN description does not identify the architecture used for those separate result rows. Pointwise, state-reset, shuffled-order, and absent-memory variants are experimental controls only and are not normal recurrent execution paths.
+	
+	\section{Case Study I: Printed-Memristor Sequence Modeling}
+	
+	Rapid device transients and the spectral-bias literature motivate recurrent modeling {[}6{]}, {[}7{]}. The reported initialization experiment specifically evaluates convergence on archived, chronologically ordered printed-memristor sequences. It is not a direct measurement of spectral bias or a demonstration of its elimination.
+	
+	\subsection{Device Physics and Synthetic Data}
+	
+	The printed-memristor modeling context is motivated by flexographically printed Ag/PMMA:PVA/ITO devices {[}27{]}, {[}26{]}. The convergence experiment reads the archived synthetic current--voltage sequences, groups them by complete device and cycle identities, and keeps source devices disjoint across training, validation, and test partitions.
+	
+	\begin{itemize}
+		\item
+		\textbf{Inputs and target:} The recurrent inputs are the archived voltage and normalized position within each cycle; the target is the scaled current. The loader preserves row order within each cycle and uses sample indices as its time coordinate. It does not establish a physical 150 kHz excitation for this convergence experiment.
+		\item
+		\textbf{Chronological protocol:} Complete cycles retain their ordering, and recurrent state resets between independent trajectories. Both initialization modes use the same declared training budget and source-level splits.
+		\item
+		\textbf{Objective:} For each of five declared seeds, the shared target is the minimum recorded training loss of that seed's random-initialization baseline over the complete budget. Both modes are scored by their first epoch reaching that same target. This is a retrospective, per-seed convergence comparison, not a fixed \(10^{-6}\) threshold or an early-stopping runtime experiment.
+	\end{itemize}
+	
+	\subsection{Training Behavior and the Role of Initialization}
+	
+	Under the declared shared-target printed-sequence protocol, physics-aware initialization reaches the common target in 6.8 epochs on average, compared with 462 epochs for random initialization. The mean per-seed speedup is 116.6-fold. This convergence result does not imply universally better fidelity. On thermal recovery, random initialization gives test MSE 0.02467, whereas physical-retention initialization gives 0.17526.
+	
+	The two findings address different tasks and must be reported together. Initialization can accelerate a declared convergence target without guaranteeing better transfer or final fidelity. Latent-coupling recovery is enabled by chronological recurrence, while the BIC-inspired mechanism improves the tested accuracy--compactness trade-off. The evidence does not prove an initialization-independent unique optimum.
+	
+	\section{Case Study II: Latent Thermal-Coupling Inference in a 3D Neuromorphic Scenario}
+	
+	The second case study was designed to demonstrate the latent-variable inference capabilities of the framework. It addressed the "3D Neuromorphic Grand Challenge", specifically the problem of invisible thermal crosstalk in massive vertical stacks.
+	
+	The motivation for this experiment extends beyond neuromorphic demonstration. Recent reviews of advanced 3D integrated systems have identified thermal transport through interlayer dielectrics and heterogeneous interfaces as a primary bottleneck to continued scaling, particularly for AI and high-density computing {[}28{]}, {[}29{]}. In such architectures, localized hotspots and inter-layer thermal coupling are difficult or impossible to observe through direct, non-destructive metrology. As a result, thermal behavior must often be inferred indirectly rather than measured.
+	
+	The following case study examines whether such hidden coupling mechanisms can be detected and parameterized solely from electrical behavior, without explicit thermal sensors or predefined heat-transport equations. This case study is conducted on synthetic data calibrated to published device parameters; experimental validation on fabricated 3D stacks remains future work.
+	
+	\subsection{The Latent Thermal-Coupling Scenario}
+	
+	The 1000-layer printed-conductor architecture reported by Strutwolf et al. provides motivation for investigating interlayer interactions {[}30{]}. The evaluated latent-recovery benchmark is a calibrated synthetic driver--victim pair across adjacent layers, not a simulation or measurement of a complete 1000-layer memristor stack.
+	
+	\begin{itemize}
+		\item
+		\textbf{Topology:} A "Driver" memristor on Layer N and a "Victim" memristor on Layer N+1, separated by a 100 μm paper substrate.
+		\item
+		\textbf{The Phenomenon:} Heat generated by the Driver diffuses through the substrate and affects the conductivity of the Victim. This is a "Ghost Coupling" effect where the Victim\textquotesingle s current changes even though its voltage is constant.
+		\item
+		\textbf{Benchmark assumption:} A fixed, low victim read bias motivates isolating thermally induced changes from switching. In the implemented synthetic generator, thermal coupling is imposed through the normalized log-current target \(\alpha\Delta T\). Isolation of that mechanism is therefore a modeling assumption, not an experimentally established exclusion of electrical switching or other mechanisms in fabricated devices.
+	\end{itemize}
+	
+	\subsection{Recurrent Recovery of Effective Thermal Coupling}
+	
+	The recurrent predictor is trained on chronological driver-voltage trajectories and the synthetic normalized log-current response. Temperature is not supplied as a predictor input. Post-hoc coefficient evaluation does use the generator's temperature-rise trajectory \(\Delta T\) as the regressor against which the predicted response is fitted. The recovered coefficient is thus assessed within the generator-matched benchmark, not through independent thermometry or unconstrained identification of a fabricated buried interface.
+	
+	On the synthetic benchmark, the framework inferred a thermally meaningful latent coupling state from electrical observations alone.
+	
+	\begin{enumerate}
+		\def\labelenumi{\arabic{enumi}.}
+		\item
+		\textbf{Detection:} The xLSTM architecture detected a slow-moving drift in the Victim\textquotesingle s current that could not be explained by the fast electrical inputs.
+		\item
+		\textbf{Allocation:} The BIC-inspired mechanism allocates compact recurrent capacity to the latent state. The numerical coupling coefficient is recovered afterward on held-out driver trajectories using a free-intercept least-squares estimator and is not directly output by BIC. The readout reports a value only when held-out \(R^{2}\) reaches 0.8; otherwise it abstains.
+		\item
+		\textbf{Reported evidence:} Figure 5 of the published article summarizes coefficient recovery and held-out acceptance across the five-coupling sweep; Figure 4 reports the recurrence controls. Figure 3 instead presents structural-selection ablations. These results assess effective coupling and predictive fidelity, not direct reconstruction or measurement of substrate temperature in a fabricated stack.
+		\item
+		At the nominal \(\alpha=0.08\), the three-seed mean is \(\hat\alpha=0.08738\pm0.00900\), held-out \(R^{2}=0.981\), with 3/3 accepted seeds.
+	\end{enumerate}
+	
+	The supported operating regime is bounded. At \(\alpha=0.05\) and 0.08, all three seeds pass, with mean relative errors of 4.6\% and 9.2\%. At \(\alpha=0.10\), 0.15, and 0.20, only 1/3, 1/3, and 0/3 seeds pass, with mean relative errors of 36.0\%, 56.5\%, and 58.6\%. State-reset, shuffled-order, and absent-memory pointwise controls accept 0/9 at the nominal condition; their largest mean \(R^{2}\) is 0.009. Static MLP, PIKAN, and SINDy controls accept 0/15 each across the sweep, while a chronological vanilla LSTM accepts 14/15. The conclusion is therefore that chronological recurrence is necessary for this benchmark, not that the Ψ-specific cell is uniquely necessary or that full-range recovery has been established. The inferred coefficient remains an effective descriptor of the generator-matched law rather than a universal material constant.
+	
+	\subsection{Thermal-Aware Verilog-A Generation}
+	
+	The validated Verilog-A artifact is a sampled-state export of the selected one-layer clustered gated recurrent unit (GRU). It exposes \texttt{in\_0} and \texttt{in\_1} as feature inputs, \texttt{sample\_clock} as a two-phase update control, and \texttt{out\_0} as the learned output. Internal capacitor-backed state and candidate nodes implement recurrent state. The generated source expands every affine product and learned constant componentwise in valid Verilog-A {[}3{]}, {[}15{]}.
+	
+	The exported recurrent map is
+	\[
+	\begin{aligned}
+		r_t&=\sigma(W_{ir}x_t+b_{ir}+W_{hr}h_{t-1}+b_{hr}),\\
+		z_t&=\sigma(W_{iz}x_t+b_{iz}+W_{hz}h_{t-1}+b_{hz}),\\
+		n_t&=\tanh\!\left(W_{in}x_t+b_{in}
+		+r_t\odot(W_{hn}h_{t-1}+b_{hn})\right),\\
+		h_t&=(1-z_t)\odot n_t+z_t\odot h_{t-1},\\
+		y_t&=W_{\mathrm{out}}h_t+b_{\mathrm{out}}.
+	\end{aligned}
+	\]
+	During the low clock phase, each candidate node is driven toward the newly computed \(h_t\) while persistent state is held. During the high phase, persistent state is driven toward the candidate while the candidate is held. Independent transient simulations start from zero capacitor voltage, so recurrent state resets between stimuli and propagates only within one stimulus.
+	
+	The reported \(\hat\alpha=0.08738\) is the three-seed mean recovered post hoc on disjoint held-out driver trajectories at \(\alpha=0.08\). It is not a literal parameter in the recurrent Verilog-A artifact and is not selected from a best seed.
+	
+	Compiled circuit validation is distinct from TorchScript validation. Both guarded TorchScript exports reject length-one calls through the batch interface while retaining a stateful one-sample \texttt{step()} method; the largest batch-versus-streaming absolute error is \(1.39475\times10^{-5}\). Separately, OpenVAF-reloaded 20260616-2-gc592eed6 compiles the sampled-state Verilog-A to the Open Simulator Design Interface (OSDI), and ngspice 45.2 executes all five declared stimuli. The worst OSDI-versus-PyTorch absolute error is \(5.46249\times10^{-5}\), below the declared \(10^{-3}\) tolerance. This validates equation-level circuit execution within the tested stimuli. It is not process design kit qualification or fabricated-device validation.
+	
+	\section{Ablation Studies and Component Analysis}
+	
+	To characterize the individual roles of initialization, recurrence, RRAD, and structural regularization, a systematic component analysis was conducted under the canonical chronological sequence protocol.
+	
+	\subsection{Component Analysis Under the Chronological Protocol}
+	
+	Under sequence-mode training, the components contribute as follows.
+	
+	\textbf{Physics-aware initialization} is task-dependent. It records a 116.6-fold shared-target convergence speedup on printed sequences, but random initialization gives better thermal-recovery test MSE, 0.02467 versus 0.17526.
+	
+	\textbf{Adaptive BIC regularization} improves the tested accuracy--compactness trade-off. Full BIC selects 16 effective centroid values and gives mean test MSE 0.02467. No-BIC, L1, and L2 retain 273 values with MSE near 0.062--0.065, while fixed-cluster and fixed-rank alternatives lose more fidelity.
+	
+	\textbf{Recurrent temporal integration} enables nominal latent-coupling recovery. State-reset, shuffled-order, and pointwise controls accept 0/9, whereas chronological recurrence accepts 3/3 at \(\alpha=0.08\). Full Recurrent Relation-Aware Distillation (RRAD) gives mean test MSE 0.02467. Removing hidden matching, temporal matching, or both increases prediction error, but every RRAD arm still accepts all three nominal seeds. RRAD is therefore credited with predictive fidelity, not with being necessary for recurrence.
+	
+	\subsection{Bounded Structural Evidence}
+	
+	The structural evidence supports a bounded conclusion. BIC and validation clustering reduce manual extraction within declared candidate sets, but bandwidth, candidate clusters, architecture bounds, and training budgets remain user choices. The experiment does not prove a unique mathematical minimum or an initialization-independent universal optimum. Repeated-seed agreement should therefore be reported as empirical stability within the tested setup rather than as proof that the recovered topology is determined uniquely by physics.
+	
+	\subsection{Compression Metrics}
+	
+	The canonical synthetic teacher contains 26,273 expanded parameters. Validation-selected clustering produces an exported recurrent gated unit with 273 expanded parameters and 16 centroid values, a 98.96\% reduction in expanded parameter count. The expanded float32 parameters occupy 1,092 bytes, while the serialized TorchScript artifact occupies 14,875 bytes. These quantities describe different objects and must not be interchanged; the TorchScript file is not centroid-coded storage.
+	
+	The separate measured-device compression sweep gives teacher mean normalized root mean squared error (NRMSE) 0.0156. The lowest student-architecture mean is 0.0319 at 3,489 expanded parameters. The smallest tested student contains 28 expanded parameters and has mean NRMSE 0.0660. This is an empirical compression--fidelity curve, not evidence that the smallest model is universally optimal. Quantization, fixed-point execution, large-array performance, and hardware energy remain unvalidated.
+	
+	\section{Implications for Sustainable AI and Future EDA}
+	
+	The development of Ψ-Vortex extends beyond the immediate technical metrics of speed and accuracy. It addresses broader systemic challenges in the semiconductor industry and the field of artificial intelligence.
+	
+	\subsection{Energy-Efficient Edge Deployment}
+	
+	The energy cost of training and deployment is a relevant motivation, but Ψ-Vortex itself does not measure hardware energy. Its demonstrated efficiency result is a 98.96\% reduction in expanded parameter count for the canonical clustered recurrent export, together with explicit artifact-size accounting. This makes Ψ-Vortex a candidate for resource-constrained deployment, contingent on future fixed-point, throughput, memory, and energy measurements on representative hardware.
+	
+	A complementary published study in the Ψ-family examined these deployment questions directly in the TinyML setting {[}2{]}. That work followed architecture-encoded physical structure through clustering, INT8 quantization, compilation, and Cortex-M target-ISA emulation and separately accounted for deployable weight memory, linked-binary flash, statically allocated RAM, executed instructions, and derived latency and energy under stated assumptions. It showed that structural compression does not automatically imply equivalent implementation-level resource reduction.
+	
+	The sustainability result is similarly bounded. In the evaluated lifecycle scenario, the approximately $45\times$ five-year carbon ratio was dominated by GPU-to-microcontroller hardware substitution rather than by the physics-structured representation itself {[}2{]}. Ψ-Vortex therefore complements, rather than duplicates, this deployment-oriented work: the TinyML study establishes a methodology for following physics structure into resource-constrained execution and sustainability accounting, whereas Ψ-Vortex concentrates on recurrence-safe latent-state inference, validation-selected structural compression, and simulator-executable recurrent Verilog-A compact models.
+	
+	\subsection{The Digital Twin and System-Level Simulation}
+	
+	The ability to generate multi-port thermal-aware compact models supports executable component-level digital twins. The sampled-state Verilog-A artifact is tested beyond symbolic generation through OpenVAF-reloaded, OSDI loading, and ngspice execution. The validated result is limited to the declared pairwise synthetic regime. The multilayer extension is not established: each of the three layers accepts only 1/3 seeds, with mean coefficient errors above 50\%. Scaling to distributed stacks therefore remains open and may require cumulative coupling, higher-order interactions, distributed thermal networks, and fabricated-device validation.
+	
+	\subsection{Conclusion: A Structure-Regularized Recurrent Compact-Modeling Workflow}
+	
+	In conclusion, Ψ-Vortex is a recurrence-safe, structure-regularized compact-modeling workflow for EDA. At the nominal synthetic condition \(\alpha=0.08\), it recovers \(\hat\alpha=0.08738\) with held-out \(R^{2}=0.981\) and 3/3 accepted seeds, while all three no-memory controls accept 0/9. The broader sweep shows a clear boundary: only \(\alpha=0.05\) and 0.08 pass every seed. BIC-inspired regularization and validation-selected clustering reduce the canonical teacher from 26,273 to 273 expanded parameters with 16 centroid values. Separate measured-device experiments give held-out seed-mean correlations from 0.997 to 1.000. Five compiled Verilog-A stimuli execute in ngspice with worst absolute error \(5.46249\times10^{-5}\), below the \(10^{-3}\) tolerance.
+	
+	These results establish a reproducible path from chronological trajectories through recurrent inference and structural compression to equation-level circuit execution within the tested pairwise regime. They do not establish universal full-range recovery, reliable multilayer recovery, process design kit qualification, or fabricated-stack thermal discovery. Physics-aware initialization is task-dependent, and a vanilla LSTM result confirms that recurrence, rather than one uniquely Ψ-specific cell, is the relevant capability. Fabricated-device populations, distributed coupling, missing-data robustness, and deployment beyond the current TorchScript path remain important future work.
+	
+	
+	\section*{References}
+	\addcontentsline{toc}{section}{References}
+	
+	{[}1{]} S. L. Jurj, ``Ψ-Vortex: Structure-Regularized Recurrent Learning for Latent Thermal-Coupling Inference and Verilog-A Compact Modeling of 3-D Neuromorphic Devices,'' \emph{IEEE Access}, vol. 14, pp. 143035--143049, 2026, doi: 10.1109/ACCESS.2026.3732481.
+	
+	{[}2{]} S. L. Jurj, ``Physics Structure-Informed Neural Networks in the TinyML Pipeline: Antisymmetry Preservation, Deployment Accounting, and Training-Budget Sensitivity,'' \emph{Machine Learning and Knowledge Extraction}, vol. 8, no. 9, Art. no. 267, 2026, doi: 10.3390/make8090267.
+	
+	{[}3{]} C. C. McAndrew \emph{et al.}, ``Best Practices for Compact Modeling in Verilog-A,'' \emph{IEEE J. Electron Devices Soc.}, vol. 3, no. 5, pp. 383--396, Sep. 2015, doi: 10.1109/JEDS.2015.2455342.
+	
+	{[}4{]} T. Wang and J. Roychowdhury, ``Well-Posed Models of Memristive Devices,'' 2016, \emph{arXiv}. doi: 10.48550/ARXIV.1605.04897.
+	
+	{[}5{]} M. Raissi, P. Perdikaris, and G. E. Karniadakis, ``Physics-informed neural networks: A deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations,'' \emph{Journal of Computational Physics}, vol. 378, pp. 686--707, Feb. 2019, doi: 10.1016/j.jcp.2018.10.045.
+	
+	{[}6{]} N. Rahaman \emph{et al.}, ``On the Spectral Bias of Neural Networks,'' 2018, doi: 10.48550/ARXIV.1806.08734.
+	
+	{[}7{]} S. Wang, X. Yu, and P. Perdikaris, ``When and why PINNs fail to train: A neural tangent kernel perspective,'' \emph{Journal of Computational Physics}, vol. 449, p. 110768, Jan. 2022, doi: 10.1016/j.jcp.2021.110768.
+	
+	{[}8{]} J. D. Toscano \emph{et al.}, ``From PINNs to PIKANs: Recent Advances in Physics-Informed Machine Learning,'' 2024, \emph{arXiv}. doi: 10.48550/ARXIV.2410.13228.
+	
+	{[}9{]} S. Patra \emph{et al.}, ``Physics Informed Kolmogorov-Arnold Neural Networks for Dynamical Analysis via Efficent-KAN and WAV-KAN,'' 2024, \emph{arXiv}. doi: 10.48550/ARXIV.2407.18373.
+	
+	{[}10{]} X. He, L. You, H. Tian, B. Han, I. Tsang, and Y.-S. Ong, ``Lang-PINN: From Language to Physics-Informed Neural Networks via a Multi-Agent Framework,'' 2025, \emph{arXiv}. doi: 10.48550/ARXIV.2510.05158.
+	
+	{[}11{]} M. Beck \emph{et al.}, ``xLSTM: Extended Long Short-Term Memory,'' 2024, \emph{arXiv}. doi: 10.48550/ARXIV.2405.04517.
+	
+	{[}12{]} M. Szuwarzyński, tomasz kruk, A. Kostecka, anna chrząszcz, T. Mazur, and W. Wieczorek, ``Interfacial Organization of Graphene Oxide--Polyelectrolyte Multilayers with Tunable Memristive Behavior.'' figshare, p. 60028860 Bytes, Feb. 26, 2026. doi: 10.6084/M9.FIGSHARE.31407306.
+	
+	{[}13{]} Z. Liu \emph{et al.}, ``Automatic network structure discovery of physics informed neural networks via knowledge distillation,'' \emph{Nat Commun}, vol. 16, no. 1, p. 9558, Oct. 2025, doi: 10.1038/s41467-025-64624-3.
+	
+	{[}14{]} S. L. Jurj, ``Ψ-HDL: Physics Structure-Informed Neural Networks for Hardware Description Language Generation,'' \emph{IEEE Access}, vol. 14, pp. 20229--20259, 2026, doi: 10.1109/ACCESS.2026.3662103.
+	
+	{[}15{]} G. J. Coram, ``How to (and how not to) write a compact model in Verilog-A,'' in \emph{2004 IEEE International Conference on Cluster Computing (IEEE Cat. No.04EX935)}, San Jose, CA, USA: IEEE, 2004, pp. 97--106. doi: 10.1109/BMAS.2004.1393990.
+	
+	{[}16{]} S. L. Jurj, ``\emph{Ψ} -xLSTM: Automated Behavioral Verilog-A Generation From Distilled Physics-Informed xLSTM Networks for High-Frequency Device Modeling,'' \emph{IEEE Access}, vol. 14, pp. 52272--52289, 2026, doi: 10.1109/ACCESS.2026.3678809.
+	
+	{[}17{]} G. Hong, I. Huh, J. Hyung You, J. Myung Choe, Y. Kim, and C. Jeong, ``ML-Driven Compact Models for RRAMs: Addressing Variability and Simulation Efficiency,'' \emph{IEEE Electron Device Lett.}, vol. 46, no. 5, pp. 876--879, May 2025, doi: 10.1109/LED.2025.3545909.
+	
+	{[}18{]} S. Cheng and T. Alkhalifah, ``DiffPINN: Generative diffusion-initialized physics-informed neural networks for accelerating seismic wavefield representation,'' 2025, \emph{arXiv}. doi: 10.48550/ARXIV.2506.00471.
+	
+	{[}19{]} N. Anurag and N. Muralidhar, ``LeIn-PINN: Learned Initialization to Alleviate Convergence Failures in Physics Informed Neural Networks.'' 2026. {[}Online{]}. Available: https://openreview.net/forum?id=dHNBlXCAZw
+	
+	{[}20{]} A. Makkeh, M. Graetz, A. C. Schneider, D. A. Ehrlich, V. Priesemann, and M. Wibral, ``A general framework for interpretable neural learning based on local information-theoretic goal functions,'' \emph{Proc. Natl. Acad. Sci. U.S.A.}, vol. 122, no. 10, p. e2408125122, Mar. 2025, doi: 10.1073/pnas.2408125122.
+	
+	{[}21{]} X. Glorot and Y. Bengio, ``Understanding the difficulty of training deep feedforward neural networks,'' in \emph{Proceedings of the Thirteenth International Conference on Artificial Intelligence and Statistics}, Y. W. Teh and M. Titterington, Eds., in Proceedings of Machine Learning Research, vol. 9. Chia Laguna Resort, Sardinia, Italy: PMLR, May 2010, pp. 249--256. {[}Online{]}. Available: https://proceedings.mlr.press/v9/glorot10a.html
+	
+	{[}22{]} K. He, X. Zhang, S. Ren, and J. Sun, ``Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification,'' 2015, \emph{arXiv}. doi: 10.48550/ARXIV.1502.01852.
+	
+	{[}23{]} H. K. Khalil, ``Lyapunov's Stability Theory,'' in \emph{Encyclopedia of Systems and Control}, J. Baillieul and T. Samad, Eds., Cham: Springer International Publishing, 2021, pp. 1170--1174. doi: 10.1007/978-3-030-44184-5\_77.
+	
+	{[}24{]} A. R. Teel, ``Stability Theory for Hybrid Dynamical Systems,'' in \emph{Encyclopedia of Systems and Control}, J. Baillieul and T. Samad, Eds., Cham: Springer International Publishing, 2021, pp. 2124--2129. doi: 10.1007/978-3-030-44184-5\_99.
+	
+	{[}25{]} G. Schwarz, ``Estimating the Dimension of a Model,'' \emph{Ann. Statist.}, vol. 6, no. 2, Mar. 1978, doi: 10.1214/aos/1176344136.
+	
+	{[}26{]} S. L. Jurj, ``A Physics-Regularized Neural Surrogate Framework for Printed Memristors,'' \emph{IEEE Access}, vol. 14, pp. 14942--14964, 2026, doi: 10.1109/ACCESS.2026.3658220.
+	
+	{[}27{]} J. Strutwolf, Y. Chen, J. Ullrich, M. Dehnert, and A. C. Hübler, ``Memristive devices based on mass printed organic resistive switching layers,'' \emph{Appl. Phys. A}, vol. 127, no. 9, p. 709, Sep. 2021, doi: 10.1007/s00339-021-04851-9.
+	
+	{[}28{]} W.-Y. Woon \emph{et al.}, ``Thermal management materials for 3D-stacked integrated circuits,'' \emph{Nat Rev Electr Eng}, vol. 2, no. 9, pp. 598--613, Aug. 2025, doi: 10.1038/s44287-025-00196-0.
+	
+	{[}29{]} M. K. Sharma and B. Ramos-Alvarado, ``Thermal management of 3-D heterogeneously integrated microelectronics: challenges and future research directions,'' \emph{Commun Eng}, vol. 5, no. 1, p. 28, Feb. 2026, doi: 10.1038/s44172-026-00590-y.
+	
+	{[}30{]} J. Strutwolf \emph{et al.}, ``Bio-inspired fully printed 3D-conducting massive multilayer structures,'' Nov. 06, 2025, \emph{In Review}. doi: 10.21203/rs.3.rs-7657317/v1.
+	
+\end{document}
